@@ -73,7 +73,7 @@ ds_lecroy.to_netcdf(pjoin('proc_data','ds_lecroy.cdf'))
 
 # Narrow down dsst groups and concatenate across dates
 
-keep_keys = ['hvof', 'calorimetry', 'motor', 'filterwheel', 'lasen_meter1', 'lasen_meter2', 'o2', 'tc1', 'spectral_wlstats', 'mwt_time']
+keep_keys = ['hvof', 'calorimetry', 'motor', 'filterwheel', 'lasen_meter1', 'lasen_meter2', 'o2', 'tc1', 'spectral_wlstats', 'mwt_time', 'jp']
 
 dsst_date_dict = {}
 
@@ -98,7 +98,11 @@ for key in keep_keys:
             dsst_date[key] = dsst_date[key][['ambient_T']]
 
         if key == 'o2':
-            dsst_date[key] = dsst_date[key][['JP_o2_T_out']]
+            dsst_date[key] = dsst_date[key][['JP_o2_T_out', 'JP_o2_P_out']]
+
+        if key == 'jp':
+            dsst_date[key] = dsst_date[key][['JP_fuel_P_out']]
+
 
         dss.append(dsst_date[key])
     dsst[key] = xr.concat(dss, 'time', combine_attrs='drop_conflicts')

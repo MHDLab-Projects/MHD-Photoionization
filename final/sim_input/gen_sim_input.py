@@ -191,15 +191,17 @@ dsst['hvof'] = dsst['hvof'][[*first_vars, *[var for var in dsst['hvof'].data_var
 # dsst['syringe'] = dsst['syringe'][['syringe_em_flow_out', 'syringe_fuel_flow_out', 'syringe_water_flow_out', 'syringe_K2CO3_flow_out', 'syringe_K_flow_out']]
 
 #%%
-dsst['other_temperature'] = xr.merge([
+dsst['other_input_data'] = xr.merge([
     dsst['o2']['JP_o2_T_out'].pint.to('K'),
+    dsst['o2']['JP_o2_P_out'].pint.to('bar'),
+    dsst['jp']['JP_fuel_P_out'].pint.to('bar'),
     dsst['tc1']['ambient_T'].pint.to('K')
 ])
 
 #%%
 
-key_sel = ['hvof', 'calorimetry', 'other_temperature']
-sheet_names = {'hvof': "HVOF Process Inputs", 'calorimetry': "Calorimetry", 'other_temperature': "Other Temperatures"}
+key_sel = ['hvof', 'calorimetry', 'other_input_data']
+sheet_names = {'hvof': "HVOF Process Inputs", 'calorimetry': "Calorimetry", 'other_input_data': "Other Input Data"}
 
 dsst_stats = {key: dsst[key] for key in key_sel}
 
@@ -258,7 +260,7 @@ plt.savefig(pjoin(DIR_FIG_OUT, 'sim_input_timewindows.png'), dpi=300, bbox_inche
 downselect_keys = {
     'hvof': ['CC_total_flow_in', 'CC_fuel_flow_in', 'CC_o2_flow_in', 'CC_em_flow_in', 'CC_P'],
     'calorimetry': ['CC_water_flow_in', 'CC_water_T_in', 'CC_water_T_out', 'CC_heatTransfer'],
-    'other_temperature': ['JP_o2_T_out', 'ambient_T']
+    'other_input_data': ['JP_o2_T_out', 'JP_o2_P_out', 'JP_fuel_P_out', 'ambient_T']
 }
 
 output_dir = pjoin(DIR_FIG_OUT, 'individual_signals')
@@ -337,6 +339,7 @@ with pd.ExcelWriter(pjoin(DIR_DATA_OUT, 'sim_input_all.xlsx'), engine='xlsxwrite
         ds = assign_signal(ds, tc_time_signal, 'time')
         ds = unstack_multindexed_acq_dim(ds, )
 
+        ds = ds.drop('acq_time') #TODO: this fails with numpy._core._exceptions._UFuncBinaryResolutionError: ufunc 'add' cannot use operands with types dtype('<M8[ns]') and dtype('<M8[ns]') 
         ds_out = calc_stats(ds, stat_dim='mnum')
 
         df_out = ds_out.pint.dequantify().to_dataframe()
@@ -402,6 +405,7 @@ with pd.ExcelWriter(pjoin(DIR_DATA_OUT, 'sim_input_mean.xlsx'), engine='xlsxwrit
 
         ds = unstack_multindexed_acq_dim(ds)
 
+        ds = ds.drop('acq_time') #TODO: this fails with numpy._core._exceptions._UFuncBinaryResolutionError: ufunc 'add' cannot use operands with types dtype('<M8[ns]') and dtype('<M8[ns]')
         ds_out = calc_stats(ds, stat_dim='mnum')
 
         df_out = ds_out.pint.dequantify().to_dataframe()
